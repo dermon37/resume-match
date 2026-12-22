@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>简历匹配魔法工具</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+
+<header class="app-bar">
+  <div class="app-bar-inner">
+    <a class="app-brand" href="#/home" id="brandLink">
+      <span class="brand-mark">简</span>
+      <span class="brand-text">简历匹配魔法工具<small>AI RESUME × JD MATCH</small></span>
+    </a>
+    <nav class="app-nav" id="appNav" aria-label="主导航">
+      <a href="#/result" class="nav-tab disabled" data-route="result" id="navResult">分析结果</a>
+      <a href="#/learn" class="nav-tab disabled" data-route="learn" id="navLearn">学习方向</a>
+      <a href="#/optimize" class="nav-tab disabled" data-route="optimize" id="navOptimize">简历优化</a>
+      <a href="#/home" class="nav-tab nav-home" data-route="home" id="navHome">返回首页</a>
+    </nav>
+    <button class="engine-badge" id="engineBtn" type="button" aria-haspopup="dialog" title="切换 AI 引擎（本地演示引擎 / DeepSeek 大模型 / Coze 大模型）">
+      <span class="dot"></span><span id="engineLabel">本地演示引擎</span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+    </button>
+  </div>
+</header>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<main id="app">
+
+  <!-- ================= 首页 ================= -->
+  <section class="view" id="view-home" data-view="home">
+    <div class="hero">
+      <div class="hero-eyebrow">AI RESUME MATCH · 免费体验 · 免登录</div>
+      <h1>简历匹配<em>魔法工具</em></h1>
+      <p class="hero-sub">上传简历，粘贴岗位描述，查看匹配程度！即时获取反馈与建议，优化你的求职申请哦 ~</p>
+      <div class="hero-steps">
+        <span><b>01</b>上传 PDF 简历</span><i>→</i>
+        <span><b>02</b>粘贴岗位 JD</span><i>→</i>
+        <span><b>03</b>查看四维报告</span><i>→</i>
+        <span><b>04</b>按方向学习与优化</span>
+      </div>
+    </div>
+
+    <form class="input-grid" id="analyzeForm" novalidate autocomplete="off">
+      <div class="panel upload-panel">
+        <div class="panel-head"><span class="panel-step">STEP 01</span><h2>上传你的简历</h2><span class="req">必填</span></div>
+        <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="上传 PDF 简历：拖拽文件到此处，或点击选择文件">
+          <input type="file" id="fileInput" accept="application/pdf,.pdf" aria-label="选择 PDF 简历文件" hidden>
+          <div class="dz-empty" id="dzEmpty">
+            <div class="dz-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M12 18v-6"/><path d="M9 15l3-3 3 3"/></svg>
+            </div>
+            <p class="dz-title">将你的 PDF 简历拖拽到此处</p>
+            <p class="dz-or">或者点击下方按钮</p>
+            <button type="button" class="btn btn-outline" id="browseBtn">选择 PDF 文件</button>
+            <p class="dz-hint">文件最大：5MB（仅支持 PDF）</p>
+          </div>
+          <div class="dz-file" id="dzFile" hidden>
+            <div class="dz-file-icon" aria-hidden="true">PDF</div>
+            <div class="dz-file-info">
+              <div class="dz-file-name" id="dzFileName"></div>
+              <div class="dz-file-meta"><span id="dzFileMeta"></span> · <span class="dz-file-ok">✓ 已解析就绪</span></div>
+            </div>
+            <button type="button" class="dz-remove" id="dzRemove">移除</button>
+          </div>
+          <div class="dz-working" id="dzWorking" hidden><span class="spinner"></span><span>正在读取简历…</span></div>
+        </div>
+        <p class="field-error" id="resumeError" role="alert" hidden></p>
+        <details class="paste-box" id="pasteBox">
+          <summary>没有 PDF 文件？直接粘贴简历文本</summary>
+          <textarea id="resumeText" rows="6" maxlength="30000" placeholder="把你的简历文字内容粘贴到这里（至少 50 字）……" aria-label="粘贴简历文本"></textarea>
+          <div class="counter"><span id="resumeCount">0</span> / 30000 字</div>
+        </details>
+      </div>
+
+      <div class="panel jd-panel">
+        <div class="panel-head"><span class="panel-step">STEP 02</span><h2>岗位描述</h2><span class="req">必填</span></div>
+        <p class="panel-help">岗位描述越详细，匹配结果越准确。</p>
+        <textarea id="jdText" class="jd-textarea" maxlength="8000" placeholder="在此粘贴岗位描述……" aria-label="岗位描述 JD"></textarea>
+        <div class="counter"><span id="jdCount">0</span> / 8000 字</div>
+        <p class="field-error" id="jdError" role="alert" hidden></p>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary btn-lg" id="analyzeBtn">
+          <span id="analyzeBtnText">分析简历</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg>
+        </button>
+        <button type="button" class="btn btn-ghost" id="sampleBtn">填入示例数据</button>
+        <span class="form-note">简历与 JD 仅用于本次会话分析；简历原文不会保存到本地存储。</span>
+      </div>
+    </form>
+
+    <div class="loading-panel" id="loadingPanel" hidden aria-live="polite">
+      <div class="loading-head"><span class="spinner"></span><span id="loadingTitle">正在分析，请稍候…</span></div>
+      <ul class="loading-stages" id="loadingStages">
+        <li data-stage="0"><span class="st-dot"></span>解析简历文本</li>
+        <li data-stage="1"><span class="st-dot"></span>解析岗位描述</li>
+        <li data-stage="2"><span class="st-dot"></span>计算四维匹配度</li>
+        <li data-stage="3"><span class="st-dot"></span>生成建议与学习方向</li>
+      </ul>
+    </div>
+
+    <div class="error-panel" id="analyzeErrorPanel" hidden role="alert">
+      <div class="error-title">分析没有完成</div>
+      <p id="analyzeErrorMsg"></p>
+      <div class="error-actions">
+        <button type="button" class="btn btn-primary btn-sm" id="retryAnalyzeBtn">重新分析</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="fallbackLocalBtn" hidden>改用本地演示引擎</button>
+      </div>
+    </div>
+
+    <section class="home-foot">
+      <div class="foot-card"><b><i>01</i>四维拆解，不只给一个分数</b><p>技能 40% · 工作经验 25% · 项目经验 20% · 其他 15%，每个维度都告诉你「不足」与「怎么改」。</p></div>
+      <div class="foot-card"><b><i>02</i>把差距变成学习方向</b><p>缺的技能怎么补？按优先级给出方向、三阶段路径、免费资源与预计周期。</p></div>
+      <div class="foot-card"><b><i>03</i>对话式改简历，可编辑可导出</b><p>AI 只优化表达、不虚构事实；优化前后逐条对照，支持在线修改并导出文件。</p></div>
+    </section>
+  </section>
+
+  <!-- ================= 分析结果 ================= -->
+  <section class="view" id="view-result" data-view="result" hidden></section>
+
+  <!-- ================= 学习方向 ================= -->
+  <section class="view" id="view-learn" data-view="learn" hidden></section>
+
+  <!-- ================= 优化简历 ================= -->
+  <section class="view" id="view-optimize" data-view="optimize" hidden></section>
+
+</main>
+
+<footer class="app-foot">
+  <div>简历匹配魔法工具 · V1.2 · 默认本地演示引擎离线可用，可在右上角切换 DeepSeek / Coze 大模型</div>
+  <div>建议使用最新版 Chrome / Edge 打开 · 简历内容仅保存在当前浏览器会话</div>
+</footer>
+
+<!-- ================= 引擎设置弹窗 ================= -->
+<div class="modal-backdrop" id="settingsModal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="modal-head">
+      <h3 id="settingsTitle">AI 引擎设置</h3>
+      <button type="button" class="modal-close" id="settingsClose" aria-label="关闭设置">×</button>
+    </div>
+    <p class="modal-sub">选择分析所使用的引擎。三种模式输出同一套报告结构，页面展示完全一致；默认的本地引擎是离线规则演示，想要真正的语义理解请选 DeepSeek 或 Coze。</p>
+    <div class="mode-grid">
+      <label class="mode-card">
+        <input type="radio" name="engineMode" value="local" id="cfgLocal">
+        <b>本地演示引擎</b>
+        <span>离线可用、无需配置；规则词典 + 模板改写，适合演示与自动化测试，并不冒充大模型效果。</span>
+      </label>
+      <label class="mode-card">
+        <input type="radio" name="engineMode" value="coze" id="cfgCoze">
+        <b>Coze 大模型</b>
+        <span>调用你已发布的 Coze 智能体（API v3），真实大模型解析与改写；需填写 PAT 与 Bot ID。</span>
+      </label>
+      <label class="mode-card mode-wide">
+        <input type="radio" name="engineMode" value="deepseek" id="cfgDeepseek">
+        <b>DeepSeek 大模型（推荐）</b>
+        <span>浏览器直连 DeepSeek 官方 API（OpenAI 兼容），分析、评分、改写与对话式优化都由 deepseek-chat 真实生成；只需填写你的 DeepSeek API Key。</span>
+      </label>
+    </div>
+    <div id="dsFields">
+      <div class="field">
+        <label for="cfgDsKey">DeepSeek API Key</label>
+        <input type="password" id="cfgDsKey" placeholder="sk-xxxxxxxxxxxxxxxxxxxxxxxx" autocomplete="off">
+        <small>在 platform.deepseek.com「API keys」中创建。仅保存在本浏览器 localStorage，请求由浏览器直接发往 DeepSeek 官方接口，不经过任何第三方服务器；公用电脑请勿保存。</small>
+      </div>
+      <div class="field">
+        <label for="cfgDsModel">模型名称</label>
+        <input list="dsModelList" id="cfgDsModel" placeholder="deepseek-chat" autocomplete="off">
+        <datalist id="dsModelList"><option value="deepseek-chat"></option><option value="deepseek-reasoner"></option></datalist>
+        <small>deepseek-chat（推荐，速度快、适合结构化 JSON）；deepseek-reasoner 推理更强但更慢，超时风险更高。</small>
+      </div>
+      <div class="field">
+        <label for="cfgDsBase">接口地址（Base URL）</label>
+        <input type="text" id="cfgDsBase" placeholder="https://api.deepseek.com" autocomplete="off">
+        <small>默认 https://api.deepseek.com，程序会自动拼接 /chat/completions；也可填写其他 OpenAI 兼容网关地址。</small>
+      </div>
+    </div>
+    <div id="cozeFields">
+      <div class="field">
+        <label for="cfgPat">访问令牌 PAT</label>
+        <input type="password" id="cfgPat" placeholder="pat_xxxxxxxxxxxxxxxxxxxx" autocomplete="off">
+        <small>在 Coze 平台「个人访问令牌」中创建，需勾选 chat 相关权限。仅保存在本浏览器 localStorage，不会发送到其他地址。</small>
+      </div>
+      <div class="field">
+        <label for="cfgBot">Bot ID</label>
+        <input type="text" id="cfgBot" placeholder="例如：7342866812345678901" autocomplete="off">
+        <small>打开智能体开发页，地址栏 /bot/ 后面的数字即 Bot ID；智能体需已发布为 API 服务。</small>
+      </div>
+      <div class="field">
+        <label for="cfgBase">API 域名</label>
+        <input type="text" id="cfgBase" placeholder="https://api.coze.cn" autocomplete="off">
+        <small>国内版默认 https://api.coze.cn；海外版为 https://api.coze.com。</small>
+      </div>
+    </div>
+    <p class="field-error" id="cfgError" role="alert" hidden></p>
+    <div class="modal-actions">
+      <button type="button" class="btn btn-primary" id="settingsSave">保存并启用</button>
+      <button type="button" class="btn btn-ghost" id="settingsCancel">取消</button>
+      <span class="spacer"></span>
+      <button type="button" class="link-btn" id="settingsClear" style="font-size:12.5px">清除大模型配置</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= 分享弹窗 ================= -->
+<div class="modal-backdrop" id="shareModal" hidden>
+  <div class="modal wide" role="dialog" aria-modal="true" aria-labelledby="shareTitle">
+    <div class="modal-head">
+      <h3 id="shareTitle">分享匹配结果</h3>
+      <button type="button" class="modal-close" id="shareClose" aria-label="关闭分享弹窗">×</button>
+    </div>
+    <p class="modal-sub">卡片与文字摘要已自动隐藏手机号与邮箱，不会包含简历全文。</p>
+    <div class="share-layout">
+      <div class="share-preview"><img id="shareImg" alt="匹配结果摘要卡片预览"></div>
+      <div class="share-side">
+        <textarea id="shareText" readonly aria-label="分享文字摘要"></textarea>
+        <p>可以复制文字发给同学或导师，或下载图片保存。分享内容由当前报告自动生成。</p>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button type="button" class="btn btn-primary" id="shareCopyBtn">复制文本</button>
+      <button type="button" class="btn btn-outline" id="shareDownloadBtn">下载图片（PNG）</button>
+      <span class="spacer"></span>
+      <button type="button" class="btn btn-ghost" id="shareDoneBtn">关闭</button>
+    </div>
+  </div>
+</div>
+
+<script src="lib/pdf.min.js"></script>
+<script src="engine.js"></script>
+<script src="coze.js"></script>
+<script src="llm.js"></script>
+<script src="export.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
